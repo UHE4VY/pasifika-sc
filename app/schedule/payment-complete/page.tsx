@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { GYMDESK, type GymdeskClassId, type GymdeskPlan } from "../../../content/gymdesk";
 import { BOOK_SESSIONS_HREF } from "../../../content/schoolYearGroupClasses";
+import { parseBlackFridayPaymentNote } from "../../../lib/checkout/blackFriday";
 import {
   CheckoutValidationError,
   validateCheckoutRequest,
@@ -46,6 +47,7 @@ export default async function PaymentCompletePage({
   let dates: string[] = [];
   let siblingDiscount = false;
   let classRemoved = false;
+  let blackFriday: ReturnType<typeof parseBlackFridayPaymentNote> = null;
   let rosterMessage =
     "PSC Starters is open on the schedule. Four Mondays are $180.";
 
@@ -57,43 +59,51 @@ export default async function PaymentCompletePage({
         rosterMessage =
           "Square has not confirmed this payment, so nothing was booked.";
       } else {
-        const parsed = parseRosterPaymentNote(payment.note);
-        if (!parsed?.phone) {
-          rosterMessage =
-            "Payment received, but the booking details were missing. Contact us with your Square receipt.";
-        } else if (parsed.classId === "high-school") {
-          classId = parsed.classId;
-          plan = parsed.plan;
-          athlete = parsed.athleteName;
-          email = parsed.email;
-          dates = parsed.selectedDates;
-          classRemoved = true;
-          rosterMessage =
-            "Payment received. This class has been removed, so it was not added in Gymdesk. Contact us with your Square receipt.";
+        const blackFridayPurchase = parseBlackFridayPaymentNote(payment.note);
+        if (blackFridayPurchase) {
+          blackFriday = blackFridayPurchase;
+          rosterMessage = blackFriday.giftName
+            ? `Payment received. Your Black Friday package is five 50-minute sessions for $500, and a second package is included for ${blackFriday.giftName}. We'll contact you to schedule.`
+            : "Payment received. Your Black Friday package is five 50-minute sessions for $500. We'll contact you to schedule.";
         } else {
-          const checkout = validateCheckoutRequest(parsed);
-          const roster = await rosterAthleteOnGymdesk({
-            ...checkout,
-            orderId: payment.order_id || payment.id,
-          });
+          const parsed = parseRosterPaymentNote(payment.note);
+          if (!parsed?.phone) {
+            rosterMessage =
+              "Payment received, but the booking details were missing. Contact us with your Square receipt.";
+          } else if (parsed.classId === "high-school") {
+            classId = parsed.classId;
+            plan = parsed.plan;
+            athlete = parsed.athleteName;
+            email = parsed.email;
+            dates = parsed.selectedDates;
+            classRemoved = true;
+            rosterMessage =
+              "Payment received. This class has been removed, so it was not added in Gymdesk. Contact us with your Square receipt.";
+          } else {
+            const checkout = validateCheckoutRequest(parsed);
+            const roster = await rosterAthleteOnGymdesk({
+              ...checkout,
+              orderId: payment.order_id || payment.id,
+            });
 
-          classId = checkout.classId;
-          plan = checkout.plan;
-          athlete = checkout.athleteName;
-          email = checkout.email;
-          dates = checkout.selectedDates;
-          siblingDiscount = checkout.siblingDiscount;
-          const isStarters = checkout.classId === "psc-starters";
-          rosterMessage = roster.ok
-            ? isStarters
-              ? "Payment received. Your athlete is booked for the Mondays below."
-              : "Payment received. Your athlete is booked for the Sundays below."
-            : isStarters
-              ? "Payment received for PSC Starters. If a Monday is missing from Gymdesk, contact us with your Square receipt."
-              : "Payment received. If a Sunday is missing from Gymdesk, contact us with your Square receipt.";
+            classId = checkout.classId;
+            plan = checkout.plan;
+            athlete = checkout.athleteName;
+            email = checkout.email;
+            dates = checkout.selectedDates;
+            siblingDiscount = checkout.siblingDiscount;
+            const isStarters = checkout.classId === "psc-starters";
+            rosterMessage = roster.ok
+              ? isStarters
+                ? "Payment received. Your athlete is booked for the Mondays below."
+                : "Payment received. Your athlete is booked for the Sundays below."
+              : isStarters
+                ? "Payment received for PSC Starters. If a Monday is missing from Gymdesk, contact us with your Square receipt."
+                : "Payment received. If a Sunday is missing from Gymdesk, contact us with your Square receipt.";
 
-          if (!roster.ok) {
-            console.error("payment-complete roster errors:", roster.errors);
+            if (!roster.ok) {
+              console.error("payment-complete roster errors:", roster.errors);
+            }
           }
         }
       }
@@ -116,13 +126,25 @@ export default async function PaymentCompletePage({
       <section style={panelStyle}>
         <p style={eyebrowStyle}>Payment</p>
         <h1 style={titleStyle}>
-          {classRemoved
+          {classRemoved || blackFriday
             ? "Payment received"
             : hasBookingSummary
               ? "You’re booked"
               : "Book a session"}
         </h1>
         <p style={bodyStyle}>{rosterMessage}</p>
+
+        {blackFriday ? (
+          <div style={summaryBoxStyle}>
+            <p style={summaryLineStyle}>Name: {blackFriday.athleteName}</p>
+            <p style={summaryLineStyle}>Email: {blackFriday.email}</p>
+            <p style={summaryLineStyle}>
+              {blackFriday.giftName
+                ? `$1,000 · your package and a gift for ${blackFriday.giftName}`
+                : "$500 · one 5-session package"}
+            </p>
+          </div>
+        ) : null}
 
         {hasBookingSummary ? (
           <div style={summaryBoxStyle}>
@@ -154,8 +176,11 @@ export default async function PaymentCompletePage({
         ) : null}
 
         <div style={ctaRowStyle}>
-          <Link href={BOOK_SESSIONS_HREF} style={primaryLinkStyle}>
-            Back to schedule
+          <Link
+            href={blackFriday ? "/services/one-on-one" : BOOK_SESSIONS_HREF}
+            style={primaryLinkStyle}
+          >
+            {blackFriday ? "Back to 1:1 coaching" : "Back to schedule"}
           </Link>
           <a
             href={GYMDESK.loginUrl}

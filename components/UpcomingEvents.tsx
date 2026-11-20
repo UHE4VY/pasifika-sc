@@ -1,12 +1,15 @@
+import BlackFridayCheckout from "./BlackFridayCheckout";
 import CallToAction from "./CallToAction";
 import ClassFacts from "./ClassFacts";
 import ClassPaymentOptions from "./ClassPaymentOptions";
+import FactGrid from "./FactGrid";
 import { upcomingEvents } from "../content/upcomingEvents";
 
 const eventTypeLabels = {
   workshop: "Workshop",
   class: "Class",
   seminar: "Seminar",
+  promotion: "Limited time",
 } as const;
 
 export default function UpcomingEvents() {
@@ -18,9 +21,11 @@ export default function UpcomingEvents() {
     <section style={sectionStyle}>
       <h2 style={sectionTitleStyle}>Upcoming classes</h2>
       <p style={sectionIntroStyle}>
-        PSC Elite meets Sundays, 4:00–5:30 PM. PSC Starters is a four-week
-        Monday trial for athletes new to training, or returning after time
-        away.
+        Black Friday flash sale: 5 private sessions for $500. One package per
+        athlete, and a second can be gifted to a friend. PSC Elite meets
+        Sundays, 4:00–5:30 PM. PSC Starters is a
+        four-week Monday trial for athletes new to training, or returning
+        after time away.
       </p>
 
       <div style={eventsStackStyle}>
@@ -51,6 +56,8 @@ export default function UpcomingEvents() {
                   <ClassFacts />
                   <ClassPaymentOptions />
                 </>
+              ) : event.facts && event.facts.length > 0 ? (
+                <FactGrid facts={event.facts} />
               ) : event.details.length > 0 ? (
                 <dl style={detailsListStyle}>
                   {event.details.map((detail) => (
@@ -80,6 +87,8 @@ export default function UpcomingEvents() {
                   ))}
                 </ul>
               ) : null}
+
+              {event.id === "black-friday-2026" ? <BlackFridayCheckout /> : null}
 
               <div style={ctaColumnStyle}>
                 <div style={ctaRowStyle}>

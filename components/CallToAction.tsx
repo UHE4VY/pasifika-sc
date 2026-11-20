@@ -13,6 +13,10 @@ function isExternalHref(href: string) {
   return href.startsWith("http://") || href.startsWith("https://");
 }
 
+function isMailHref(href: string) {
+  return href.startsWith("mailto:");
+}
+
 export default function CallToAction({
   href,
   children,
@@ -26,6 +30,14 @@ export default function CallToAction({
       : variant === "waiver"
       ? waiverStyle
       : linkStyle;
+
+  if (isMailHref(href)) {
+    return (
+      <a href={href} style={style}>
+        {children}
+      </a>
+    );
+  }
 
   if (isExternalHref(href)) {
     return (
