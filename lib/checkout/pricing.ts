@@ -95,7 +95,7 @@ export function validateCheckoutRequest(body: unknown): ValidatedCheckout {
   if (classId === "psc-starters") {
     if (!isStartersSignupOpen()) {
       throw new CheckoutValidationError(
-        "PSC Starters signup closed on November 19."
+        "PSC Starters signup closed after November 23."
       );
     }
 

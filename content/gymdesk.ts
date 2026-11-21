@@ -66,8 +66,8 @@ export const GYMDESK = {
   },
   starters: {
     dates: ["2026-11-23", "2026-11-30", "2026-12-07", "2026-12-14"] as const,
-    /** Signup is open before this Pacific date. */
-    signupDeadline: "2026-11-20",
+    /** Signup is open before this Pacific date, through November 23. */
+    signupDeadline: "2026-11-24",
     priceCents: 18000,
     siblingPriceCents: 15300,
     /** Square Catalog item variation “PSC Starters / Regular”, $180. */

@@ -101,7 +101,7 @@ export default function StartersBooking() {
       </p>
       <p style={panelBodyStyle}>
         Mondays, 7:30–9:00 PM. Athletes commit to all four weeks and pay $180
-        ahead of November 23. Reserve a spot by November 19.
+        ahead of November 23. Reserve a spot through November 23.
       </p>
 
       <ul style={dateListStyle}>
@@ -212,7 +212,7 @@ export default function StartersBooking() {
         </ol>
       ) : (
         <p style={panelBodyStyle}>
-          Signup for this trial closed on November 19.
+          Signup for this trial closed after November 23.
         </p>
       )}
     </section>
