@@ -1,13 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import BlackFridayCheckout from "../../../components/BlackFridayCheckout";
 import CallToAction from "../../../components/CallToAction";
-import FactGrid from "../../../components/FactGrid";
-import {
-  BLACK_FRIDAY_FACTS,
-  BLACK_FRIDAY_FLYER,
-} from "../../../content/blackFriday";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import PageViewTracker from "@/app/schedule/PageViewTracker";
 
@@ -137,23 +131,6 @@ export default function OneOnOneServicePage() {
             </div>
           </section>
         )}
-
-        <div style={dividerStyle} />
-
-        <section style={panelStyle}>
-          <img
-            src={BLACK_FRIDAY_FLYER.imageSrc}
-            alt={BLACK_FRIDAY_FLYER.imageAlt}
-            className="starters-flyer"
-          />
-          <h2 style={sectionTitleStyle}>Black Friday flash sale</h2>
-          <p style={pricingNoteStyle}>
-            Limited time. Five 50-minute sessions for $500, 30% off the
-            regular $700 package.
-          </p>
-          <FactGrid facts={BLACK_FRIDAY_FACTS} />
-          <BlackFridayCheckout />
-        </section>
 
         <div style={dividerStyle} />
 

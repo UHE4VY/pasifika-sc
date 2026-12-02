@@ -1,4 +1,3 @@
-import { BLACK_FRIDAY_FACTS, BLACK_FRIDAY_FLYER } from "./blackFriday";
 import {
   SCHOOL_YEAR_FLYER,
   SCHOOL_YEAR_SESSIONS,
@@ -23,8 +22,7 @@ export type UpcomingEventSession = Pick<
 
 export type UpcomingEvent = {
   id: string;
-  type: "workshop" | "class" | "seminar" | "promotion";
-  facts?: readonly UpcomingEventDetail[];
+  type: "workshop" | "class" | "seminar";
   title: string;
   subtitle: string;
   instructor?: string;
@@ -51,18 +49,6 @@ export const STARTERS_SIBLING_NOTE =
   "Families with a sibling in PSC Starters receive 15% off ($153).";
 
 export const upcomingEvents: UpcomingEvent[] = [
-  {
-    id: "black-friday-2026",
-    type: "promotion",
-    title: "Black Friday flash sale",
-    subtitle: "Limited time. 30% off private 1:1 training.",
-    facts: BLACK_FRIDAY_FACTS,
-    details: [],
-    imageSrc: BLACK_FRIDAY_FLYER.imageSrc,
-    imageAlt: BLACK_FRIDAY_FLYER.imageAlt,
-    secondaryHref: "/services/one-on-one",
-    secondaryLabel: "View 1:1 coaching",
-  },
   {
     id: "psc-elite-2026",
     type: "class",

@@ -60,18 +60,8 @@ export default function OneOnOneTierPage({ params }: Props) {
 
         <p style={subtitleStyle}>{data.description}</p>
 
-        <p style={subtitleStyle}>
-          Black Friday: five 50-minute sessions for $500, 30% off. One
-          package per athlete. A second package can be purchased as a gift
-          for a friend.
-        </p>
-
         <div style={ctaRowStyle}>
-          <CallToAction href="/services/one-on-one#black-friday" variant="primary">
-            Buy the $500 package
-          </CallToAction>
-
-          <CallToAction href="/schedule" variant="secondary">
+          <CallToAction href="/schedule" variant="primary">
             Schedule free consultation
           </CallToAction>
 

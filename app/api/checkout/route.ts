@@ -1,6 +1,5 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
-import { validateBlackFridayRequest } from "../../../lib/checkout/blackFriday";
 import {
   CheckoutValidationError,
   validateCheckoutRequest,
@@ -10,22 +9,15 @@ import { createSquarePaymentLink, getSiteUrl } from "../../../lib/square/client"
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const checkout =
-      body &&
-      typeof body === "object" &&
-      (body as { product?: string }).product === "black-friday"
-        ? validateBlackFridayRequest(body)
-        : validateCheckoutRequest(body);
+    const checkout = validateCheckoutRequest(body);
 
     const redirect = new URL(`${getSiteUrl()}/schedule/payment-complete`);
-    if ("classId" in checkout) {
-      redirect.searchParams.set("class", checkout.classId);
-      redirect.searchParams.set("plan", checkout.plan);
-      redirect.searchParams.set("dates", checkout.selectedDates.join(","));
-      redirect.searchParams.set("athlete", checkout.athleteName);
-      redirect.searchParams.set("email", checkout.email);
-      redirect.searchParams.set("phone", checkout.phone);
-    }
+    redirect.searchParams.set("class", checkout.classId);
+    redirect.searchParams.set("plan", checkout.plan);
+    redirect.searchParams.set("dates", checkout.selectedDates.join(","));
+    redirect.searchParams.set("athlete", checkout.athleteName);
+    redirect.searchParams.set("email", checkout.email);
+    redirect.searchParams.set("phone", checkout.phone);
 
     const checkoutReferenceId = randomUUID();
 

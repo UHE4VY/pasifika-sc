@@ -149,11 +149,6 @@ export default function HomePage() {
     <p style={newClientSpecialMetaStyle}>$140 per session</p>
 
     <p style={newClientSpecialBodyStyle}>
-      Black Friday flash sale: 5 sessions for $500. One package per athlete. A
-      second can be gifted to a friend.
-    </p>
-
-    <p style={newClientSpecialBodyStyle}>
       A straightforward way to get started with private coaching.
     </p>
 
